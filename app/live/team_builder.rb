@@ -26,6 +26,9 @@ module Live
         contacts[team] << contact
 
         self.contact = Contact.new
+      else
+        # A failed save only adds errors, which no attribute write reports
+        dirty(:contact)
       end
     end
   end
