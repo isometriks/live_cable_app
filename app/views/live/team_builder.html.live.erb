@@ -25,7 +25,7 @@
           <span class="label-text"><%= contact.role&.capitalize&.pluralize %></span>
         </label>
         <select name="contact[name]" class="select select-bordered">
-          <%= options_for_select(["Choose a Name"] + names_for_role, selected: contact.name) %>
+          <%= options_for_select([["Choose a Name", ""]] + names_for_role, selected: contact.name) %>
         </select>
       </div>
 
