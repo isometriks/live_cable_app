@@ -18,7 +18,7 @@ module ApplicationCable
         verified_user
       else
         User.build(
-          id: SecureRandom.uuid,
+          id: SecureRandom.random_number(2**31),
           first_name: Faker::Name.first_name,
           last_name: Faker::Name.last_name,
         )
