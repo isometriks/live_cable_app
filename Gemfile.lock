@@ -117,7 +117,7 @@ GEM
       pp (>= 0.6.0)
       rdoc (>= 4.0.0)
       reline (>= 0.4.2)
-    live_cable (0.2.1)
+    live_cable (0.6.0)
       actioncable (>= 7.1)
       actionview (>= 7.1)
       activemodel (>= 7.1)
@@ -275,7 +275,7 @@ DEPENDENCIES
   devise (~> 4.9)
   faker (~> 3.5)
   importmap-rails
-  live_cable
+  live_cable (~> 0.6.0)
   method_source (~> 1.1)
   nokogiri (~> 1.18)
   propshaft

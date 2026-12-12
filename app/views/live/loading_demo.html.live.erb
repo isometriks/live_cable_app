@@ -86,15 +86,17 @@
               disabled, so typing is never interrupted.
             </p>
 
-            <% results = component.results %>
-            <ul class="live-dim menu bg-base-200 rounded-box mt-3">
-              <% results.each do |item| %>
-                <li live-key="<%= item %>"><a><%= item %></a></li>
-              <% end %>
-              <% if results.empty? %>
-                <li class="p-3 text-base-content/50">No matches</li>
-              <% end %>
-            </ul>
+            <%# One block, so the slow search runs only when query or latency changes %>
+            <% component.results.then do |results| %>
+              <ul class="live-dim menu bg-base-200 rounded-box mt-3">
+                <% results.each do |item| %>
+                  <li live-key="<%= item %>"><a><%= item %></a></li>
+                <% end %>
+                <% if results.empty? %>
+                  <li class="p-3 text-base-content/50">No matches</li>
+                <% end %>
+              </ul>
+            <% end %>
           </div>
         </div>
       </div>
