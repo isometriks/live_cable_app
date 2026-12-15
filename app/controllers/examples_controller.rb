@@ -6,4 +6,5 @@ class ExamplesController < ApplicationController
   def team_builder; end
   def shop; end
   def loading; end
+  def kanban; end
 end

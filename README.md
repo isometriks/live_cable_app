@@ -12,6 +12,7 @@ A demo Rails application showcasing [LiveCable](https://github.com/nicholaides/l
 | **Team Builder** | `/team_builder` | Shared state across instances, form handling, model validations |
 | **E-Commerce Shop** | `/shop` | Shared cart state, pagination, `live-disable-with` checkout, toast events |
 | **Loading & Events** | `/loading` | `live-loading`, `live-disable-with`, `dispatch_event`, adjustable latency |
+| **Kanban Board** | `/kanban` | Child components moved between lanes keep their state, shared state |
 
 ## Setup
 

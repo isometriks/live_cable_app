@@ -1,0 +1,37 @@
+<div class="card bg-base-100 shadow-xl w-full max-w-5xl">
+  <div class="card-body gap-4">
+    <form live-form="add" class="flex gap-2">
+      <input name="title" class="input input-bordered flex-1" placeholder="New card..." data-testid="new-title">
+      <button class="btn btn-primary" data-testid="add">Add card</button>
+    </form>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <section class="bg-base-200 rounded-box p-3">
+        <h3 class="font-semibold mb-2">To do <span class="badge"><%= lanes["todo"].size %></span></h3>
+        <ul class="flex flex-col gap-2 min-h-16" data-testid="lane-todo">
+          <% lanes["todo"].each do |card| %>
+            <%= live("kanban/card", id: card["id"], card:) %>
+          <% end %>
+        </ul>
+      </section>
+
+      <section class="bg-base-200 rounded-box p-3">
+        <h3 class="font-semibold mb-2">Doing <span class="badge"><%= lanes["doing"].size %></span></h3>
+        <ul class="flex flex-col gap-2 min-h-16" data-testid="lane-doing">
+          <% lanes["doing"].each do |card| %>
+            <%= live("kanban/card", id: card["id"], card:) %>
+          <% end %>
+        </ul>
+      </section>
+
+      <section class="bg-base-200 rounded-box p-3">
+        <h3 class="font-semibold mb-2">Done <span class="badge"><%= lanes["done"].size %></span></h3>
+        <ul class="flex flex-col gap-2 min-h-16" data-testid="lane-done">
+          <% lanes["done"].each do |card| %>
+            <%= live("kanban/card", id: card["id"], card:) %>
+          <% end %>
+        </ul>
+      </section>
+    </div>
+  </div>
+</div>
