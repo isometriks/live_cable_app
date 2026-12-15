@@ -1,0 +1,15 @@
+<li class="card bg-base-100 shadow-sm" data-testid="card-<%= card["id"] %>">
+  <div class="card-body p-3 gap-2">
+    <div class="flex justify-between items-start gap-2">
+      <span class="font-medium" data-testid="card-title"><%= card["title"] %></span>
+      <button class="btn btn-xs btn-ghost" live-action="vote" data-testid="vote">▲ <%= votes %></button>
+    </div>
+    <textarea name="note" class="textarea textarea-bordered textarea-sm" rows="2"
+              placeholder="Notes — kept when the card moves" data-testid="note"></textarea>
+    <div class="flex gap-1 justify-end">
+      <% component.other_lanes.each do |name, label| %>
+        <button class="btn btn-xs" live-action="move" live-value-to="<%= name %>" data-testid="move-<%= name %>">→ <%= label %></button>
+      <% end %>
+    </div>
+  </div>
+</li>

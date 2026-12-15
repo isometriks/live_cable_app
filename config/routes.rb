@@ -20,5 +20,6 @@ Rails.application.routes.draw do
   get "team_builder" => "examples#team_builder"
   get "shop" => "examples#shop"
   get "loading" => "examples#loading"
+  get "kanban" => "examples#kanban"
   root "examples#index"
 end
