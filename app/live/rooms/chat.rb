@@ -5,6 +5,8 @@ module Live
     # row op.
     class Chat < LiveCable::Component
       PAGE = 50
+      TYPING_TIMEOUT = 4.seconds
+      TYPING_INTERVAL = 2.seconds
 
       reactive :room_id
       reactive :oldest_id, ->(chat) { chat.latest_page_start }
@@ -12,10 +14,13 @@ module Live
       reactive :error
       reactive :editing_id
       reactive :unread, -> { {} }
+      reactive :typists, -> { {} }
 
       stream :messages, ->(chat) { chat.window }
 
       actions :switch_room, :load_earlier, :send_message, :edit_message, :cancel_edit, :save_edit, :delete_message
+
+      before_dispatch :announce_typing, if: -> { current_dispatch.reactive? && current_dispatch.name == :draft }
 
       after_connect do
         join_room
@@ -41,6 +46,15 @@ module Live
 
       def editing?(message) = editing_id == message.id
 
+      def typing_text
+        names = typists.values.map { |typist| typist["name"] }
+        case names.size
+        when 0 then nil
+        when 1 then "#{names.first} is typing…"
+        else "#{names.to_sentence} are typing…"
+        end
+      end
+
       def switch_room(params)
         id = Room.find(params[:room_id]).id
         return if id == room_id
@@ -49,6 +63,7 @@ module Live
         self.room_id = id
         self.oldest_id = latest_page_start
         self.editing_id = nil
+        self.typists = {}
         unread.delete(id)
         stream_reset :messages
         join_room
@@ -70,6 +85,7 @@ module Live
         if message.save
           self.draft = ""
           self.error = nil
+          self.last_typing_at = nil
           dispatch_event "chat:sent"
         else
           self.draft = params[:draft].to_s
@@ -124,6 +140,7 @@ module Live
         when "created" then message_created(payload["id"])
         when "updated" then message_updated(payload["id"])
         when "deleted" then stream_delete :messages, "messages_message_#{payload['id']}"
+        when "typing" then someone_typing(payload)
         end
       end
 
@@ -131,6 +148,7 @@ module Live
         message = Message.find_by(id:) or return
 
         stream_insert :messages, message
+        typists.delete(message.user_id) if typists.key?(message.user_id)
         dispatch_event "chat:message-received", mine: mine?(message)
       end
 
@@ -144,6 +162,35 @@ module Live
         id = payload["room_id"]
         unread[id] = unread.fetch(id, 0) + 1 unless id == room_id
       end
+
+      # live-reactive writes of the draft are the keystrokes, at most one
+      # broadcast per TYPING_INTERVAL
+      def announce_typing
+        return if current_dispatch.value.blank? || last_typing_at&.after?(TYPING_INTERVAL.ago)
+
+        self.last_typing_at = Time.current
+        ActionCable.server.broadcast(Room.channel(room_id), { event: "typing", user_id: current_user.id, name: current_user.first_name })
+      end
+
+      def someone_typing(payload)
+        return if payload["user_id"] == current_user.id
+
+        typists[payload["user_id"]] = { "name" => payload["name"], "at" => Time.current }
+        Concurrent::ScheduledTask.execute(TYPING_TIMEOUT) { expire_typists }
+      end
+
+      def expire_typists
+        Rails.application.executor.wrap do
+          live_update do
+            stale = typists.keys.select { |id| typists[id]["at"] <= TYPING_TIMEOUT.ago }
+            stale.each { |id| typists.delete(id) }
+          end
+        end
+      rescue LiveCable::Error
+        nil # disconnected
+      end
+
+      attr_accessor :last_typing_at
     end
   end
 end
