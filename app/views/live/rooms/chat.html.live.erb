@@ -11,6 +11,9 @@
                     live-action="switch_room"
                     live-value-room-id="<%= room.id %>">
               <span># <%= room.name %></span>
+              <% if unread[room.id].to_i.positive? %>
+                <span class="badge badge-sm badge-primary" data-testid="unread"><%= unread[room.id] %></span>
+              <% end %>
             </button>
           </li>
         <% end %>

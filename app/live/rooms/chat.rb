@@ -11,6 +11,7 @@ module Live
       reactive :draft, -> { "" }, writable: true
       reactive :error
       reactive :editing_id
+      reactive :unread, -> { {} }
 
       stream :messages, ->(chat) { chat.window }
 
@@ -18,6 +19,7 @@ module Live
 
       after_connect do
         join_room
+        stream_from(Room::ACTIVITY_CHANNEL, coder: ActiveSupport::JSON) { |payload| count_unread(payload) }
         dispatch_event "chat:room-opened"
       end
 
@@ -47,6 +49,7 @@ module Live
         self.room_id = id
         self.oldest_id = latest_page_start
         self.editing_id = nil
+        unread.delete(id)
         stream_reset :messages
         join_room
         dispatch_event "chat:room-opened"
@@ -135,6 +138,11 @@ module Live
         message = Message.find_by(id:) or return
 
         stream_update :messages, message
+      end
+
+      def count_unread(payload)
+        id = payload["room_id"]
+        unread[id] = unread.fetch(id, 0) + 1 unless id == room_id
       end
     end
   end
