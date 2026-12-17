@@ -3,6 +3,26 @@
   <div class="chat-header">
     <%= message.author_name %>
     <time class="text-xs opacity-50" datetime="<%= message.created_at.iso8601 %>"><%= message.created_at.strftime("%b %-d, %-l:%M %p") %></time>
+    <% if message.edited? %><span class="text-xs opacity-50">(edited)</span><% end %>
   </div>
-  <div class="chat-bubble <%= 'chat-bubble-primary' if mine?(message) %>"><%= message.body %></div>
+  <% if editing?(message) %>
+    <form class="chat-bubble w-full max-w-md" live-form="save_edit" live-value-id="<%= message.id %>">
+      <input type="text" name="body" value="<%= message.body %>" class="input input-sm w-full text-base-content" autocomplete="off" data-testid="edit-body">
+      <% if message.errors.any? %>
+        <p class="text-sm mt-1" data-testid="edit-error"><%= message.errors.full_messages.to_sentence %></p>
+      <% end %>
+      <div class="flex gap-2 mt-2 justify-end">
+        <button type="button" class="btn btn-xs" live-action="cancel_edit">Cancel</button>
+        <button type="submit" class="btn btn-xs btn-primary" live-disable-with>Save</button>
+      </div>
+    </form>
+  <% else %>
+    <div class="chat-bubble <%= 'chat-bubble-primary' if mine?(message) %>"><%= message.body %></div>
+    <% if mine?(message) %>
+      <div class="chat-footer gap-2">
+        <button type="button" class="link link-hover text-xs" live-action="edit_message" live-value-id="<%= message.id %>">Edit</button>
+        <button type="button" class="link link-hover text-xs" live-action="delete_message" live-value-id="<%= message.id %>">Delete</button>
+      </div>
+    <% end %>
+  <% end %>
 </li>

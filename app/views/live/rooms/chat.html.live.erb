@@ -1,6 +1,6 @@
 <div class="card bg-base-100 shadow-xl w-full max-w-4xl"
      data-controller="chat-scroll"
-     data-action="chat:message-received->chat-scroll#received chat:room-opened->chat-scroll#toEnd chat:earlier-loaded->chat-scroll#keepPlace chat:sent->chat-scroll#focusInput">
+     data-action="chat:message-received->chat-scroll#received chat:room-opened->chat-scroll#toEnd chat:earlier-loaded->chat-scroll#keepPlace chat:editing->chat-scroll#reveal chat:sent->chat-scroll#focusInput">
   <div class="flex h-[36rem]">
     <nav class="w-48 shrink-0 border-r border-base-300 p-2" aria-label="Rooms">
       <ul class="menu w-full p-0 gap-1" data-testid="rooms">

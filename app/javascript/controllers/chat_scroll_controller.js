@@ -41,6 +41,13 @@ export default class extends Controller {
     this.viewportTarget.scrollTop = this.viewportTarget.scrollHeight - this.heldFromEnd
   }
 
+  // chat:editing: bring the row's form into view and put the cursor in it
+  reveal({ detail }) {
+    const row = document.getElementById(detail.id)
+    row?.scrollIntoView({ block: "nearest" })
+    row?.querySelector("input")?.focus()
+  }
+
   // chat:sent
   focusInput() {
     this.inputTarget.focus()
