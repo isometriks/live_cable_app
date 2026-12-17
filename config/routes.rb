@@ -21,5 +21,6 @@ Rails.application.routes.draw do
   get "shop" => "examples#shop"
   get "loading" => "examples#loading"
   get "kanban" => "examples#kanban"
+  get "rooms" => "examples#rooms"
   root "examples#index"
 end

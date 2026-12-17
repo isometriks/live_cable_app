@@ -8,6 +8,7 @@ A demo Rails application showcasing [LiveCable](https://github.com/nicholaides/l
 |---------|-------|----------------------|
 | **Todo List** | `/todo` | Shared state, reactive inputs, filtering, compound components |
 | **Chat Room** | `/chat` | ActionCable streaming, broadcasting, server events (`dispatch_event`) |
+| **Chat Rooms** | `/rooms` | Collection streams (`stream_insert`/`update`/`delete`/`reset`), paging back through history, `live_update` from a timer, unread counts |
 | **Dialog Form** | `/dialog` | Compound components, confirmation dialogs, template states |
 | **Team Builder** | `/team_builder` | Shared state across instances, form handling, model validations |
 | **E-Commerce Shop** | `/shop` | Shared cart state, pagination, `live-disable-with` checkout, toast events |
@@ -78,6 +79,7 @@ app/
     dialog/dialog.rb            # Reusable confirmation dialog
     dialog/form.rb              # Form with dialog integration
     loading_demo.rb             # Loading states & server events playground
+    rooms/chat.rb               # Chat rooms on collection streams
     shop/cart.rb                # Shopping cart with checkout loading state
     shop/product_grid.rb        # Product listing with pagination
     team_builder.rb             # Team builder with shared state

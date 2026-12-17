@@ -1,0 +1,8 @@
+<%# locals: (message:) -%>
+<li class="chat <%= mine?(message) ? 'chat-end' : 'chat-start' %>">
+  <div class="chat-header">
+    <%= message.author_name %>
+    <time class="text-xs opacity-50" datetime="<%= message.created_at.iso8601 %>"><%= message.created_at.strftime("%b %-d, %-l:%M %p") %></time>
+  </div>
+  <div class="chat-bubble <%= 'chat-bubble-primary' if mine?(message) %>"><%= message.body %></div>
+</li>

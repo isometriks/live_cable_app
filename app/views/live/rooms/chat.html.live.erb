@@ -1,0 +1,58 @@
+<div class="card bg-base-100 shadow-xl w-full max-w-4xl"
+     data-controller="chat-scroll"
+     data-action="chat:message-received->chat-scroll#received chat:room-opened->chat-scroll#toEnd chat:earlier-loaded->chat-scroll#keepPlace chat:sent->chat-scroll#focusInput">
+  <div class="flex h-[36rem]">
+    <nav class="w-48 shrink-0 border-r border-base-300 p-2" aria-label="Rooms">
+      <ul class="menu w-full p-0 gap-1" data-testid="rooms">
+        <% rooms.each do |room| %>
+          <li id="<%= dom_id(room, :switch) %>">
+            <button type="button"
+                    class="justify-between <%= 'menu-active' if room.id == room_id %>"
+                    live-action="switch_room"
+                    live-value-room-id="<%= room.id %>">
+              <span># <%= room.name %></span>
+            </button>
+          </li>
+        <% end %>
+      </ul>
+    </nav>
+
+    <section class="flex flex-1 flex-col min-w-0">
+      <header class="px-4 py-3 border-b border-base-300">
+        <h2 class="font-semibold text-lg" data-testid="room-name"># <%= room.name %></h2>
+      </header>
+
+      <div class="flex-1 overflow-y-auto px-4 py-2" data-chat-scroll-target="viewport" data-action="scroll->chat-scroll#track">
+        <% if earlier_messages? %>
+          <div class="text-center my-2">
+            <button type="button" class="btn btn-xs btn-ghost" live-action="load_earlier" live-disable-with="Loading…" data-action="chat-scroll#holdPlace">Load earlier</button>
+          </div>
+        <% end %>
+
+        <ol class="flex flex-col" live-stream="messages" role="log" aria-live="polite" data-testid="messages">
+          <%= live_stream_for :messages do |message| %>
+            <%= render "live/rooms/message", message: %>
+          <% end %>
+        </ol>
+      </div>
+
+      <form live-form="send_message" class="flex items-start gap-2 p-3 border-t border-base-300">
+        <div class="flex-1">
+          <input type="text"
+                 name="draft"
+                 value="<%= draft %>"
+                 placeholder="Message #<%= room.name %>"
+                 autocomplete="off"
+                 class="input w-full <%= 'input-error' if error %>"
+                 live-reactive
+                 live-debounce="300"
+                 data-chat-scroll-target="input">
+          <% if error %>
+            <p class="text-error text-sm mt-1" data-testid="error"><%= error %></p>
+          <% end %>
+        </div>
+        <button type="submit" class="btn btn-primary" live-disable-with>Send</button>
+      </form>
+    </section>
+  </div>
+</div>

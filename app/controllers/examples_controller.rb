@@ -7,4 +7,8 @@ class ExamplesController < ApplicationController
   def shop; end
   def loading; end
   def kanban; end
+
+  def rooms
+    @room = Room.order(:name).first
+  end
 end
